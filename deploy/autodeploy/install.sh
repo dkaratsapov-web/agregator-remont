@@ -20,6 +20,15 @@ for tool in git docker curl python3 flock; do
   command -v "$tool" > /dev/null || { echo "Не найдено: $tool" >&2; exit 1; }
 done
 [ -f "$REPO_DIR/deploy/.env" ] || { echo "Нет $REPO_DIR/deploy/.env" >&2; exit 1; }
+# Таймеры и deploy.sh выполняются от root: каталог репозитория должен принадлежать root
+# без прав записи для группы и остальных, иначе непривилегированный пользователь подменит код.
+repo_uid=$(stat -c '%u' "$REPO_DIR")
+repo_perm=$(stat -c '%a' "$REPO_DIR")
+if [ "$repo_uid" -ne 0 ] || [ $(( (8#$repo_perm) & 022 )) -ne 0 ]; then
+  echo "Небезопасные права на $REPO_DIR (uid=$repo_uid, mode=$repo_perm): каталог должен принадлежать root без записи для группы и других." >&2
+  echo "Исправьте: sudo chown -R root:root $REPO_DIR && sudo chmod -R go-w $REPO_DIR" >&2
+  exit 1
+fi
 # В deploy/.env пароли и токены: читать может только root.
 chown root:root "$REPO_DIR/deploy/.env"
 chmod 600 "$REPO_DIR/deploy/.env"

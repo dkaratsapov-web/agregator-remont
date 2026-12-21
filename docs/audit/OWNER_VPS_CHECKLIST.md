@@ -34,6 +34,7 @@ unset READINESS_GITHUB_TOKEN
 | 7 | Уведомление дошло до человека | `sudo bash deploy/autodeploy/notify.sh "проверка"` (меняет: пишет статус) | сообщение пришло в Telegram/на вебхук | |
 | 8 | Внешний монитор оповещает о пропуске | остановить `agregator-monitor.timer`, дождаться письма монитора, запустить снова (меняет) | письмо или сообщение пришло | |
 | 9 | Таймеры работают | `systemctl list-timers 'agregator-*'` | копия, проверка, почасовая проверка, автообновление | |
+| 9a | Каталог `/opt/agregator` принадлежит `root` без записи для других | `stat -c '%U:%G %a' /opt/agregator` | `root:root 755` или `700` | |
 | 10 | HTTPS и HSTS | `curl -sI https://<домен>/ \| grep -i strict-transport` | `max-age=31536000` | |
 | 11 | Приложение закрыто паролем тестировщика | открыть `https://<домен>/jobs` в окне инкогнито | страница `/gate` | |
 | 12 | Smoke после выкладки | `RELEASE_CHECKLIST.md`, раздел 4 | главная, вход, каталог, `/health/ready` 200 | |
